@@ -1,20 +1,463 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Steel Assault v0.2-preview.6</title><style>*{box-sizing:border-box}body{margin:0;background:#151d1c;color:#eee5c9;font: bold 15px system-ui;display:grid;place-items:center;min-height:100dvh;overscroll-behavior:none}main{width:min(100%,960px);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;color:#e5bc73}#hud{font-size:13px;padding:8px;background:#303b32}.screen{position:relative}canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:16/9;border:2px solid #68765a}#overlay{position:absolute;inset:0;background:#17231ddd;text-align:center;display:grid;place-content:center;padding:8px}#overlay[hidden]{display:none}h1{font-size:clamp(22px,5vw,48px);margin:0;color:#f4ca79;text-shadow:3px 3px #65492e}p{margin:8px}button{touch-action:none;user-select:none;min-width:44px;min-height:44px;background:#465744;color:#fff0cc;border:2px solid #87936b;border-radius:6px;font-weight:bold}#start{background:#a66d35;padding:8px 30px}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.controls div{display:flex;gap:6px}.controls button{width:clamp(44px,12vw,76px);height:52px}button:active{background:#b98b4e}small{display:block;text-align:center;margin-top:8px;color:#aab69d}@media(orientation:landscape) and (max-height:500px){main{width:min(100%,calc((100dvh - 90px)*1.7778));padding:0}.controls{position:fixed;bottom:env(safe-area-inset-bottom);left:8px;right:8px;pointer-events:none}.controls button{pointer-events:auto;background:#26392dcc}small{display:none}header{font-size:12px}}body{background:repeating-linear-gradient(0deg,#101916 0 3px,#14211b 3px 6px)}main{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));width:min(100%,960px)}header{gap:6px;flex-wrap:wrap}header span{flex:1}#hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:11px}#hud meter{width:100%;height:10px;display:block;accent-color:#a9c76b}#overlay{background:linear-gradient(135deg,#14261bea,#302b1bea);border:3px double #c6a263;gap:4px}#overlay h1{font-size:clamp(20px,5vw,48px)}#overlay p{margin:2px;font-size:clamp(10px,2.5vw,16px)}#mission{background:#283b2d;color:#ffe6a4;min-height:44px;border:1px solid #a58d56}.controls{display:grid;grid-template-columns:2fr 5fr;gap:4px}.controls div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:3px}.controls button{width:100%;min-width:44px;height:48px;padding:0;font-size:12px;touch-action:none} @media(max-width:400px) and (orientation:portrait){.controls{grid-template-columns:1fr}.controls div:first-child{width:50%}}@media(orientation:landscape) and (max-height:500px){main{width:min(100%,calc((100dvh - 135px)*1.7778))}.controls{display:flex;justify-content:space-between;bottom:max(4px,env(safe-area-inset-bottom));left:max(4px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right))}.controls div{grid-auto-columns:48px}#overlay{gap:0}#overlay h1{font-size:20px}#overlay p{font-size:10px}}</style><main><header><span>STEEL ASSAULT / 01</span><button id="sound" aria-pressed="false">音效 ON</button><button id="pause">暫停</button></header><div id="hud"></div><div class="screen"><canvas width="480" height="270"></canvas><section id="overlay"><h1 id="headline">鋼鐵突擊隊</h1><p>STEEL ASSAULT · v0.2-preview.6</p><p id="summary">森林突擊｜救援人質｜擊破裝甲魔王</p><select id="mission" aria-label="任務選單"><option>01 森林突擊</option></select><button id="start">開始任務</button></section></div><div class="controls"><div><button data-key="left">◀</button><button data-key="right">▶</button></div><div><button data-key="use">搭乘</button><button data-key="down">蹲下</button><button data-key="up">上瞄</button><button data-key="jump">跳躍</button><button data-key="fire">射擊</button></div></div><small>方向鍵 / A D 移動 · J 射擊 · K 跳躍 · E 搭乘 · Esc 暫停</small></main><script>'use strict';
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Steel Assault v0.3-preview.8-A8.1</title><style>*{box-sizing:border-box}body{margin:0;background:#151d1c;color:#eee5c9;font: bold 15px system-ui;display:grid;place-items:center;min-height:100dvh;overscroll-behavior:none}main{width:min(100%,960px);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;color:#e5bc73}#hud{font-size:13px;padding:8px;background:#303b32}.screen{position:relative}canvas{display:block;width:100%;image-rendering:pixelated;aspect-ratio:16/9;border:2px solid #68765a}#overlay{position:absolute;inset:0;background:#17231ddd;text-align:center;display:grid;place-content:center;padding:8px}#overlay[hidden]{display:none}h1{font-size:clamp(22px,5vw,48px);margin:0;color:#f4ca79;text-shadow:3px 3px #65492e}p{margin:8px}button{touch-action:none;user-select:none;min-width:44px;min-height:44px;background:#465744;color:#fff0cc;border:2px solid #87936b;border-radius:6px;font-weight:bold}#start{background:#a66d35;padding:8px 30px}.controls{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.controls div{display:flex;gap:6px}.controls button{width:clamp(44px,12vw,76px);height:52px}button:active{background:#b98b4e}small{display:block;text-align:center;margin-top:8px;color:#aab69d}@media(orientation:landscape) and (max-height:500px){main{width:min(100%,calc((100dvh - 90px)*1.7778));padding:0}.controls{position:fixed;bottom:env(safe-area-inset-bottom);left:8px;right:8px;pointer-events:none}.controls button{pointer-events:auto;background:#26392dcc}small{display:none}header{font-size:12px}}body{background:repeating-linear-gradient(0deg,#101916 0 3px,#14211b 3px 6px)}main{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));width:min(100%,960px)}header{gap:6px;flex-wrap:wrap}header span{flex:1}#hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:11px}#hud meter{width:100%;height:10px;display:block;accent-color:#a9c76b}#overlay{background:linear-gradient(135deg,#14261bea,#302b1bea);border:3px double #c6a263;gap:4px}#overlay h1{font-size:clamp(20px,5vw,48px)}#overlay p{margin:2px;font-size:clamp(10px,2.5vw,16px)}#mission{background:#283b2d;color:#ffe6a4;min-height:44px;border:1px solid #a58d56}.controls{display:grid;grid-template-columns:2fr 5fr;gap:4px}.controls div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:3px}.controls button{width:100%;min-width:44px;height:48px;padding:0;font-size:12px;touch-action:none} @media(max-width:440px) and (orientation:portrait){.controls{grid-template-columns:1fr}.controls div:first-child{width:50%}}@media(orientation:landscape) and (max-height:500px){main{width:min(100%,calc((100dvh - 135px)*1.7778))}.controls{display:flex;justify-content:space-between;bottom:max(4px,env(safe-area-inset-bottom));left:max(4px,env(safe-area-inset-left));right:max(4px,env(safe-area-inset-right))}.controls div{grid-auto-columns:48px}#overlay{gap:0}#overlay h1{font-size:20px}#overlay p{font-size:10px}}</style><main><header><span>STEEL ASSAULT / 01</span><button id="sound" aria-pressed="false">音效 ON</button><button id="pause">暫停</button></header><div id="hud"></div><div class="screen"><canvas width="480" height="270"></canvas><section id="overlay"><h1 id="headline">鋼鐵突擊隊</h1><p>STEEL ASSAULT · v0.3-preview.8-A8.1</p><p id="summary">森林突擊｜救援人質｜擊破裝甲魔王</p><select id="mission" aria-label="任務選單"><option>01 森林突擊</option></select><button id="start">開始任務</button></section></div><div class="controls"><div><button data-key="left">◀</button><button data-key="right">▶</button></div><div><button data-key="use">搭乘</button><button data-key="down">蹲下</button><button data-key="up">上瞄</button><button data-key="jump">跳躍</button><button data-key="fire">射擊</button></div></div><small>方向鍵 / A D 移動 · J 射擊 · K 跳躍 · E 搭乘 · Esc 暫停</small></main><script>'use strict';
+const WeaponData=(()=>{const module={exports:{}};'use strict';
+const rows=Object.freeze([
+  {
+    "id": "P1",
+    "family": "P",
+    "name": "手槍",
+    "level": 1,
+    "mode": "single",
+    "damage": 18,
+    "interval": 0.28,
+    "ammo": null,
+    "projectiles": 1,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 64.285714
+  },
+  {
+    "id": "P2",
+    "family": "P",
+    "name": "手槍",
+    "level": 2,
+    "mode": "single",
+    "damage": 18,
+    "interval": 0.28,
+    "ammo": null,
+    "projectiles": 2,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 128.571429
+  },
+  {
+    "id": "P3",
+    "family": "P",
+    "name": "手槍",
+    "level": 3,
+    "mode": "single",
+    "damage": 22,
+    "interval": 0.25,
+    "ammo": null,
+    "projectiles": 2,
+    "range": 495,
+    "pierce": 2,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 176.0
+  },
+  {
+    "id": "H1",
+    "family": "H",
+    "name": "重機槍",
+    "level": 1,
+    "mode": "rapid",
+    "damage": 12,
+    "interval": 0.09,
+    "ammo": 90,
+    "projectiles": 1,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 133.333333
+  },
+  {
+    "id": "H2",
+    "family": "H",
+    "name": "重機槍",
+    "level": 2,
+    "mode": "rapid",
+    "damage": 12,
+    "interval": 0.09,
+    "ammo": 120,
+    "projectiles": 2,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 266.666667
+  },
+  {
+    "id": "H3",
+    "family": "H",
+    "name": "重機槍",
+    "level": 3,
+    "mode": "rapid",
+    "damage": 12,
+    "interval": 0.09,
+    "ammo": 150,
+    "projectiles": 3,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 400.0
+  },
+  {
+    "id": "S1",
+    "family": "S",
+    "name": "散彈槍",
+    "level": 1,
+    "mode": "fan",
+    "damage": 13,
+    "interval": 0.48,
+    "ammo": 90,
+    "projectiles": 5,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 135.416667
+  },
+  {
+    "id": "S2",
+    "family": "S",
+    "name": "散彈槍",
+    "level": 2,
+    "mode": "fan",
+    "damage": 13,
+    "interval": 0.48,
+    "ammo": 100,
+    "projectiles": 7,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 189.583333
+  },
+  {
+    "id": "S3",
+    "family": "S",
+    "name": "散彈槍",
+    "level": 3,
+    "mode": "fan",
+    "damage": 13,
+    "interval": 0.48,
+    "ammo": 110,
+    "projectiles": 9,
+    "range": 495,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 243.75
+  },
+  {
+    "id": "R1",
+    "family": "R",
+    "name": "火箭炮",
+    "level": 1,
+    "mode": "blast",
+    "damage": 55,
+    "interval": 0.8,
+    "ammo": 20,
+    "projectiles": 1,
+    "range": 420,
+    "pierce": 1,
+    "radius": 35,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 68.75
+  },
+  {
+    "id": "R2",
+    "family": "R",
+    "name": "火箭炮",
+    "level": 2,
+    "mode": "blast",
+    "damage": 48,
+    "interval": 0.8,
+    "ammo": 25,
+    "projectiles": 2,
+    "range": 420,
+    "pierce": 1,
+    "radius": 40,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 120.0
+  },
+  {
+    "id": "R3",
+    "family": "R",
+    "name": "火箭炮",
+    "level": 3,
+    "mode": "blast",
+    "damage": 65,
+    "interval": 0.85,
+    "ammo": 30,
+    "projectiles": 2,
+    "range": 420,
+    "pierce": 1,
+    "radius": 55,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 152.941176
+  },
+  {
+    "id": "F1",
+    "family": "F",
+    "name": "火焰槍",
+    "level": 1,
+    "mode": "flame",
+    "damage": 8,
+    "interval": 0.12,
+    "ammo": 100,
+    "projectiles": 1,
+    "range": 100,
+    "pierce": 1,
+    "radius": 20,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 66.666667
+  },
+  {
+    "id": "F2",
+    "family": "F",
+    "name": "火焰槍",
+    "level": 2,
+    "mode": "flame",
+    "damage": 10,
+    "interval": 0.12,
+    "ammo": 120,
+    "projectiles": 1,
+    "range": 140,
+    "pierce": 1,
+    "radius": 25,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 83.333333
+  },
+  {
+    "id": "F3",
+    "family": "F",
+    "name": "火焰槍",
+    "level": 3,
+    "mode": "flame",
+    "damage": 12,
+    "interval": 0.12,
+    "ammo": 140,
+    "projectiles": 3,
+    "range": 160,
+    "pierce": 1,
+    "radius": 35,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 300.0
+  },
+  {
+    "id": "L1",
+    "family": "L",
+    "name": "雷射槍",
+    "level": 1,
+    "mode": "pierce",
+    "damage": 24,
+    "interval": 0.3,
+    "ammo": 60,
+    "projectiles": 1,
+    "range": 600,
+    "pierce": 3,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 80.0
+  },
+  {
+    "id": "L2",
+    "family": "L",
+    "name": "雷射槍",
+    "level": 2,
+    "mode": "pierce",
+    "damage": 26,
+    "interval": 0.3,
+    "ammo": 70,
+    "projectiles": 2,
+    "range": 600,
+    "pierce": 4,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 173.333333
+  },
+  {
+    "id": "L3",
+    "family": "L",
+    "name": "雷射槍",
+    "level": 3,
+    "mode": "pierce",
+    "damage": 40,
+    "interval": 0.35,
+    "ammo": 80,
+    "projectiles": 2,
+    "range": 600,
+    "pierce": 5,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 228.571429
+  },
+  {
+    "id": "G1",
+    "family": "G",
+    "name": "榴彈槍",
+    "level": 1,
+    "mode": "arc",
+    "damage": 45,
+    "interval": 0.7,
+    "ammo": 25,
+    "projectiles": 1,
+    "range": 300,
+    "pierce": 1,
+    "radius": 30,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 64.285714
+  },
+  {
+    "id": "G2",
+    "family": "G",
+    "name": "榴彈槍",
+    "level": 2,
+    "mode": "arc",
+    "damage": 45,
+    "interval": 0.75,
+    "ammo": 30,
+    "projectiles": 2,
+    "range": 330,
+    "pierce": 1,
+    "radius": 35,
+    "chain": 1,
+    "upgradeCost": 100,
+    "nominalDPS": 120.0
+  },
+  {
+    "id": "G3",
+    "family": "G",
+    "name": "榴彈槍",
+    "level": 3,
+    "mode": "arc",
+    "damage": 50,
+    "interval": 0.8,
+    "ammo": 35,
+    "projectiles": 3,
+    "range": 360,
+    "pierce": 1,
+    "radius": 40,
+    "chain": 1,
+    "upgradeCost": 200,
+    "nominalDPS": 187.5
+  },
+  {
+    "id": "E1",
+    "family": "E",
+    "name": "電磁槍",
+    "level": 1,
+    "mode": "chain",
+    "damage": 30,
+    "interval": 0.45,
+    "ammo": 50,
+    "projectiles": 1,
+    "range": 260,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 1,
+    "upgradeCost": 0,
+    "nominalDPS": 66.666667
+  },
+  {
+    "id": "E2",
+    "family": "E",
+    "name": "電磁槍",
+    "level": 2,
+    "mode": "chain",
+    "damage": 32,
+    "interval": 0.45,
+    "ammo": 60,
+    "projectiles": 1,
+    "range": 260,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 3,
+    "upgradeCost": 100,
+    "nominalDPS": 71.111111
+  },
+  {
+    "id": "E3",
+    "family": "E",
+    "name": "電磁槍",
+    "level": 3,
+    "mode": "chain",
+    "damage": 35,
+    "interval": 0.45,
+    "ammo": 70,
+    "projectiles": 1,
+    "range": 260,
+    "pierce": 1,
+    "radius": 0,
+    "chain": 5,
+    "upgradeCost": 200,
+    "nominalDPS": 77.777778
+  }
+]
+.map(Object.freeze));
+const index=new Map(rows.map(r=>[r.id,r]));
+const get=id=>typeof id==='string'?index.get(id)||null:null;
+const limits=Object.freeze({bullets:256,particles:128,effects:64});
+function valid(s){const r=s&&get(s.id);return !!r&&(r.ammo===null?s.ammo===null:Number.isSafeInteger(s.ammo)&&s.ammo>=0&&s.ammo<=r.ammo)}
+function equip(id){const r=get(id);return r?{id,ammo:r.ammo}:null}
+function fire(s,free){if(!valid(s)||!Number.isSafeInteger(free)||free<0||free>limits.bullets)return null;const r=get(s.id);if(s.ammo===0||free<r.projectiles)return {state:{...s},emitted:0};return {state:s.ammo===1?equip('P1'):{id:s.id,ammo:s.ammo===null?null:s.ammo-1},emitted:r.projectiles,weapon:r.id}}
+function change(s,delta,credits){if(!valid(s)||![-1,1].includes(delta)||!Number.isSafeInteger(credits)||credits<0)return null;const r=get(s.id),next=get(r.family+(r.level+delta));if(!next)return null;const cost=delta===1?next.upgradeCost:0;if(credits<cost)return null;return {state:{id:next.id,ammo:next.ammo===null?null:Math.min(s.ammo,next.ammo)},credits:credits-cost}}
+module.exports={rows,get,limits,equip,fire,change,valid};
+;return module.exports})();
+const Attack=(()=>{const module={exports:{}};'use strict';
+const W=WeaponData;
+const pool=n=>Array.from({length:n},()=>({active:false}));
+const create=()=>({bullets:pool(256),particles:pool(128),effects:pool(64),cooldown:0,candidates:[]});
+const finite=Number.isFinite;
+function spawn(p,data){const q=p.find(x=>!x.active);if(q)Object.assign(q,data,{active:true});return q;}
+function targets(es){return es.filter(e=>e.hp>0);}
+function hit(e,d,cb,b){const old=e.hp;e.hp=Math.max(0,e.hp-d);if(cb&&old>e.hp)cb(b.w.id,e,old-e.hp,b.face);}
+function blast(es,x,y,r,d,cb,b){for(const e of es)if(e.hp>0&&rectGap(e,x,y)<=r)hit(e,d,cb,b);}
+function qSeen(s){const q=s.bullets.find(b=>!b.active);return q.seen||new Set();}
+function free(p){let n=0;for(const b of p)if(!b.active)n++;return n;}
+function shoot(s,weapon,x,y,face=1){if(s.busy||!finite(x)||!finite(y)||![1,-1].includes(face)||s.cooldown>1e-9)return null;const a=W.fire(weapon,free(s.bullets));if(!a||!a.emitted)return a;const w=W.get(a.weapon);for(let i=0;i<a.emitted;i++){const offset=i-(a.emitted-1)/2;const angle=w.mode==='fan'?offset*.09:w.mode==='flame'?offset*.15:0;spawn(s.bullets,{w,x,y,ox:x,oy:y+(['rapid','single','pierce'].includes(w.mode)?offset*4:0),face,angle,age:0,dist:0,seen:qSeen(s),offset});}s.cooldown=w.interval;spawn(s.effects,{ttl:.15});return a;}
+function tickRaw(s,dt,es,cb){if(!finite(dt)||dt<0||dt>.05)throw RangeError('dt');s.cooldown=Math.max(0,s.cooldown-dt);for(const p of [s.particles,s.effects])for(const q of p)if(q.active&&(q.ttl-=dt)<=1e-9)q.active=false;
+for(const b of s.bullets){if(!b.active)continue;const w=b.w;const prev=b.dist;b.age+=dt;b.dist=Math.min(w.range,b.dist+dt*(w.mode==='flame'?240:600));const pos=d=>({x:b.ox+b.face*d*Math.cos(b.angle),y:b.oy+d*Math.sin(b.angle)-(w.mode==='arc'?80*4*(d/w.range)*(1-d/w.range):0)});const a=pos(prev),z=pos(b.dist);b.x=z.x;b.y=z.y;const dx=z.x-a.x,dy=z.y-a.y,len=dx*dx+dy*dy;const candidates=s.candidates;candidates.length=0;for(const e of es){if(e.hp<=0||b.seen.has(e.id))continue;const t=len?Math.max(0,Math.min(1,((e.x-a.x)*dx+(e.y-a.y)*dy)/len)):0;const gap=segmentGap(e,a,z);if(gap<=(w.mode==='flame'?w.radius:6)&&b.face*(e.x-b.ox)>=-e.w/2&&rectGap(e,b.ox,b.oy)<=w.range+1e-9)candidates.push({e,t,gap});}candidates.sort((a,b)=>a.t-b.t||a.gap-b.gap||String(a.e.id).localeCompare(String(b.e.id)));
+for(const {e} of candidates){if(b.seen.has(e.id)||e.hp<=0)continue;b.seen.add(e.id);if(['blast','arc'].includes(w.mode)){blast(es,e.x,e.y,w.radius,w.damage,cb,b);b.active=false;}else if(w.mode==='chain'){hit(e,w.damage,cb,b);let last=e;while(b.seen.size<w.chain){let next=null,best=Infinity;for(const t of es){if(t.hp<=0||b.seen.has(t.id))continue;const d=Math.hypot(t.x-last.x,t.y-last.y);if(d<=80&&Math.hypot(t.x-b.ox,t.y-b.oy)<=w.range&&(d<best||(d===best&&String(t.id).localeCompare(String(next.id))<0))){next=t;best=d;}};if(!next)break;b.seen.add(next.id);hit(next,w.damage,cb,b);last=next;}b.active=false;}else{hit(e,w.damage,cb,b);if(w.mode!=='flame'&&b.seen.size>=w.pierce)b.active=false;}spawn(s.particles,{ttl:.2});if(!b.active)break;}
+if(b.active&&b.dist>=w.range){if(['blast','arc'].includes(w.mode))blast(es,z.x,z.y,w.radius,w.damage,cb,b);b.active=false;}if(!b.active)b.seen.clear();}}
+function rectGap(e,x,y){return Math.hypot(Math.max(0,Math.abs(x-e.x)-e.w/2),Math.max(0,Math.abs(y-e.y)-e.h/2));}
+function segmentGap(e,a,z){let lo=0,hi=1;for(let i=0;i<28;i++){let u=(2*lo+hi)/3,v=(lo+2*hi)/3;const gap=t=>rectGap(e,a.x+(z.x-a.x)*t,a.y+(z.y-a.y)*t);if(gap(u)<gap(v))hi=v;else lo=u;}return Math.min(rectGap(e,a.x,a.y),rectGap(e,z.x,z.y),rectGap(e,a.x+(z.x-a.x)*(lo+hi)/2,a.y+(z.y-a.y)*(lo+hi)/2));}
+function tick(s,dt,es,cb){if(s.busy)return false;s.busy=true;try{tickRaw(s,dt,es,(...args)=>{try{if(cb)cb(...args)}catch(e){s.callbackErrors=(s.callbackErrors||0)+1}});return true}finally{s.busy=false}}
+module.exports={create,shoot,tick,blast,segmentGap};
+;return module.exports})();
 const W=480,H=270,GROUND=218,END=3400;
 const weapons=[{name:'手槍',rate:.28,n:1,d:18},{name:'重機槍',rate:.09,n:1,d:12},{name:'散彈槍',rate:.48,n:5,d:13}];
 const platforms=[{x:390,y:164,w:100},{x:920,y:151,w:120},{x:1540,y:170,w:110},{x:2100,y:150,w:130}];
 function pool(n){return Array.from({length:n},()=>({on:false}));}
 function emit(p,o){let a=p.find(v=>!v.on);if(a)Object.assign(a,o,{on:true});return a;}
-function create(){return {p:{x:45,y:GROUND-30,w:19,h:30,vx:0,vy:0,hp:100,face:1,ground:true,gun:0,ammo:0,cd:0,hurt:0,tank:false}, bullets:pool(256),fx:pool(128), enemies:Array.from({length:16},(_,i)=>({x:260+i*170,y:GROUND-28,w:22,h:28,hp:40+(i%4)*15,type:i%4,cd:1+i%3})).concat([{x:3100,y:GROUND-72,w:92,h:72,hp:650,type:4,cd:1}]),items:[{x:330,type:1},{x:740,type:2},{x:1250,type:3},{x:1800,type:4},{x:2350,type:3},{x:2750,type:1}],tank:{x:1450,hp:120},score:0,rescue:0,time:0,status:'play',cam:0,prev:{}};}
+function create(){return {primary:Attack.create(),weapon:WeaponData.equip('P1'),tankCd:0,shot:null,p:{x:45,y:GROUND-30,w:19,h:30,vx:0,vy:0,hp:100,face:1,ground:true,gun:0,ammo:0,cd:0,hurt:0,tank:false}, bullets:pool(256),fx:pool(128), enemies:Array.from({length:16},(_,i)=>({x:260+i*170,y:GROUND-28,w:22,h:28,hp:40+(i%4)*15,type:i%4,cd:1+i%3})).concat([{x:3100,y:GROUND-72,w:92,h:72,hp:650,type:4,cd:1}]),items:[{x:330,type:1},{x:740,type:2},{x:1250,type:3},{x:1800,type:4},{x:2350,type:3},{x:2750,type:1}],tank:{x:1450,hp:120},score:0,rescue:0,time:0,status:'play',cam:0,prev:{}};}
 function burst(s,x,y,n=12){for(let i=0;i<n;i++)emit(s.fx,{x,y,vx:Math.cos(i*2.4)*65,vy:Math.sin(i*2.4)*65,life:.3+i%4*.1});}
 function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 function step(s,k,dt){if(s.status!=='play')return;dt=Math.min(dt,.05);let p=s.p;s.time+=dt;p.cd-=dt;p.hurt=Math.max(0,p.hurt-dt);let edge=n=>k[n]&&!s.prev[n];p.vx=((k.right?1:0)-(k.left?1:0))*(p.tank?105:125);if(p.vx)p.face=Math.sign(p.vx);if(edge('jump')&&p.ground){p.vy=-235;p.ground=false;}if(edge('use')){if(p.tank){p.tank=false;s.tank.x=p.x;}else if(s.tank.hp>0&&Math.abs(p.x-s.tank.x)<45)p.tank=true;}let old=p.y+p.h;p.x=Math.max(0,Math.min(END-p.w,p.x+p.vx*dt));p.vy+=650*dt;p.y+=p.vy*dt;p.ground=false;for(let a of [...platforms,{x:0,y:GROUND,w:END}])if(p.vy>=0&&old<=a.y+.01&&p.y+p.h>=a.y&&p.x+p.w>a.x&&p.x<a.x+a.w){p.y=a.y-p.h;p.vy=0;p.ground=true;}if(p.tank)s.tank.x=p.x;
-if(k.fire&&p.cd<=0){let w=weapons[p.gun];for(let i=0;i<w.n;i++)emit(s.bullets,{x:p.x+10+p.face*12,y:p.y+12,w:5,h:3,vx:p.face*330,vy:(i-(w.n-1)/2)*38,d:p.tank?35:w.d,enemy:false,life:1.5});p.cd=p.tank?.22:w.rate;if(p.gun&&--p.ammo<=0){p.gun=0;p.ammo=0;}burst(s,p.x+10+p.face*15,p.y+12,3);}
-for(let a of s.items)if(!a.done&&Math.abs(a.x-p.x)<24&&p.y>GROUND-65){a.done=true;if(a.type<=2){p.gun=a.type;p.ammo=90;}else if(a.type===3){s.rescue++;s.score+=500;}else p.hp=Math.min(100,p.hp+35);}
+s.shot=null;s.tankCd=Math.max(0,s.tankCd-dt);if(k.fire){if(p.tank){if(s.tankCd<=0&&emit(s.bullets,{x:p.x+10+p.face*12,y:p.y+12,w:5,h:3,vx:p.face*330,vy:0,d:35,enemy:false,life:1.5})){s.tankCd=.22;p.cd=.22;s.shot='cannon';}}else{let id=s.weapon.id;let r=Attack.shoot(s.primary,s.weapon,p.x+10+p.face*12,p.y+12,p.face);if(r&&r.emitted){s.weapon=r.state;s.shot=id[0]==='H'?'machine':id[0]==='S'?'shotgun':'pistol';}}}
+
+for(let a of s.items)if(!a.done&&Math.abs(a.x-p.x)<24&&p.y>GROUND-65){a.done=true;if(a.type<=2){s.weapon=WeaponData.equip(a.type===1?'H1':'S1');}else if(a.type===3){s.rescue++;s.score+=500;}else p.hp=Math.min(100,p.hp+35);}
 for(let e of s.enemies){if(e.hp<=0||Math.abs(e.x-p.x)>420)continue;e.cd-=dt;let dir=Math.sign(p.x-e.x);if(e.type===0||e.type===2)e.x+=dir*(e.type===0?28:48)*dt;if(e.type===3)e.y=GROUND-65+Math.sin(s.time*3)*22;if(e.cd<=0){e.cd=e.type===4?.65:1.8;emit(s.bullets,{x:e.x+e.w/2,y:e.y+10,w:5,h:4,vx:dir*115,vy:e.type===3?35:0,d:e.type===4?16:9,enemy:true,life:3});}if(hit(p,e)&&!p.hurt)damage(s,8);}
 for(let b of s.bullets){if(!b.on)continue;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.y>GROUND||b.y<0){b.on=false;continue;}if(b.enemy){if(hit(b,p)){b.on=false;if(!p.hurt)damage(s,b.d);}}else for(let e of s.enemies)if(e.hp>0&&hit(b,e)){b.on=false;e.hp-=b.d;burst(s,b.x,b.y,5);if(e.hp<=0){s.score+=e.type===4?5000:100;burst(s,e.x+e.w/2,e.y+10,24);}break;}}
-for(let f of s.fx)if(f.on){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=90*dt;if(f.life<=0)f.on=false;}s.cam=Math.max(0,Math.min(END-W,p.x-140));if(p.hp<=0)s.status='lose';else if(s.enemies.at(-1).hp<=0)s.status='win';s.prev={...k};}
+const targets=s.enemies.map((e,id)=>({id,x:e.x+e.w/2,y:e.y+e.h/2,w:e.w,h:e.h,hp:Math.max(0,e.hp)}));Attack.tick(s.primary,dt,targets,(id,t,d,face)=>{const e=s.enemies[t.id];if(e.hp<=0)return;e.hp=t.hp;burst(s,e.x+e.w/2,e.y+10,5);if(e.hp<=0){s.score+=e.type===4?5000:100;burst(s,e.x+e.w/2,e.y+10,24);}});for(let f of s.fx)if(f.on){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=90*dt;if(f.life<=0)f.on=false;}s.cam=Math.max(0,Math.min(END-W,p.x-140));if(p.hp<=0)s.status='lose';else if(s.enemies.at(-1).hp<=0)s.status='win';s.prev={...k};}
 function damage(s,d){let p=s.p;p.hurt=.65;if(p.tank){s.tank.hp-=d;if(s.tank.hp<=0){p.tank=false;burst(s,p.x,p.y,25);}}else p.hp=Math.max(0,p.hp-d);}
-if(typeof module!=='undefined')module.exports={create,step,pool,emit,hit,damage,weapons,platforms};
+if(typeof module!=='undefined')module.exports={create,step,pool,emit,hit,damage,weapons,platforms,Attack,WeaponData};
 const poses=['idle','run','jump','land','crouch','shoot','runShoot','upShoot','jumpShoot','hurt','down','win'];
 const atlas=new Map();
 function pose(s,k,a,dt){const p=s.p; if(a.ground===false&&p.ground)a.land=.16; a.ground=p.ground;a.land=Math.max(0,(a.land||0)-dt);let n=s.status==='lose'?'down':s.status==='win'?'win':p.hurt?'hurt':!p.ground?(k.fire?'jumpShoot':'jump'):a.land?'land':k.down?'crouch':k.fire&&k.up?'upShoot':p.vx?(k.fire?'runShoot':'run'):k.fire?'shoot':'idle';a.time=n===a.name?(a.time||0)+dt:0;a.name=n;return [n,(['down','land','hurt'].includes(n)?Math.min(3,Math.floor(a.time*24)):Math.floor(a.time*(n.includes('run')?14:8))%4)];}
@@ -67,11 +510,11 @@ function fxAdd(v,kind,x,y,face=1){return emit(v.slots,{kind,x,y,face,age:0,durat
 function fxTick(v,dt){for(const a of v.slots)if(a.on){a.age+=dt;if(a.age>=a.duration)a.on=false;}}
 function fxDraw(g,v,cam){for(const a of v.slots)if(a.on){let i=Math.min(fxSpecs[a.kind]-1,Math.floor(a.age*24));g.save();g.translate(Math.round(a.x-cam),Math.round(a.y));g.scale(a.face,1);g.drawImage(fxAtlas.get(a.kind+':'+i),-32,-32);g.restore();}}
 function audioEngine(make){let ctx=null,voices=new Set();return {unlock(){try{ctx ||= make();if(ctx.state==='suspended')Promise.resolve(ctx.resume()).catch(()=>{});}catch(_){}},play(kind){if(!ctx||ctx.state!=='running'||voices.size>=12)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;const f={pistol:180,machine:120,shotgun:85,cannon:55,small:75,medium:48,large:32,spark:440,hurt:95,rescue:660,pickup:520,jump:300,win:880}[kind]||150; o.type=['rescue','pickup','win','jump'].includes(kind)?'sine':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f*.4),t+.12);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(ctx.destination);voices.add(o);o.onended=()=>{o.disconnect();g.disconnect();voices.delete(o);};o.start(t);o.stop(t+.17);},count(){return voices.size;}};}
-function fxStep(s,k,dt,v,audio){dt=Math.min(dt,.05);let p=s.p,gun=p.gun,tank=p.tank,fire=k.fire&&p.cd-dt<=0,free=s.bullets.some(b=>!b.on), hp=p.hp,th=s.tank.hp,old=s.enemies.map(e=>e.hp),rescue=s.rescue,ammo=p.ammo,ground=p.ground; if(k.use&&!s.prev.use)tank=tank?false:s.tank.hp>0&&Math.abs(p.x-s.tank.x)<45;step(s,k,dt);fxTick(v,dt);const add=(kind,x,y,face=1)=>fxAdd(v,kind,x,y,face);if(fire&&free){let kind=tank?'cannon':['pistol','machine','shotgun'][gun];add(kind,p.x+10+p.face*12,p.y+12,p.face);add('shell',p.x,p.y+10,-p.face);audio.play(kind);}if(p.hp<hp||s.tank.hp<th){add('spark',p.x+10,p.y+12);audio.play('hurt');}if(th>0&&s.tank.hp<=0){add('medium',p.x,p.y);audio.play('medium');}if(ground&&!p.ground&&p.vy<0)audio.play('jump');if(s.rescue>rescue)audio.play('rescue');if(p.ammo>ammo)audio.play('pickup');s.enemies.forEach((e,i)=>{if(e.hp<old[i]){add('spark',e.x+e.w/2,e.y+10);if(e.hp<=0){let kind=e.type===4?'large':'small';add(kind,e.x+e.w/2,e.y+e.h/2);add('smoke',e.x+e.w/2,e.y+10);audio.play(kind);}}});if(s.status==='win'){v.end=1;enemyVisual(s.enemies.at(-1),s);audio.play('win');}}
+function fxStep(s,k,dt,v,audio){dt=Math.min(dt,.05);let p=s.p,gun=p.gun,tank=p.tank,fire=k.fire&&p.cd-dt<=0,free=s.bullets.some(b=>!b.on), hp=p.hp,th=s.tank.hp,old=s.enemies.map(e=>e.hp),rescue=s.rescue,ammo=p.ammo,ground=p.ground; if(k.use&&!s.prev.use)tank=tank?false:s.tank.hp>0&&Math.abs(p.x-s.tank.x)<45;step(s,k,dt);fxTick(v,dt);const add=(kind,x,y,face=1)=>fxAdd(v,kind,x,y,face);if(s.shot){let kind=s.shot;add(kind,p.x+10+p.face*12,p.y+12,p.face);add('shell',p.x,p.y+10,-p.face);audio.play(kind);}if(p.hp<hp||s.tank.hp<th){add('spark',p.x+10,p.y+12);audio.play('hurt');}if(th>0&&s.tank.hp<=0){add('medium',p.x,p.y);audio.play('medium');}if(ground&&!p.ground&&p.vy<0)audio.play('jump');if(s.rescue>rescue)audio.play('rescue');if(p.ammo>ammo)audio.play('pickup');s.enemies.forEach((e,i)=>{if(e.hp<old[i]){add('spark',e.x+e.w/2,e.y+10);if(e.hp<=0){let kind=e.type===4?'large':'small';add(kind,e.x+e.w/2,e.y+e.h/2);add('smoke',e.x+e.w/2,e.y+10);audio.play(kind);}}});if(s.status==='win'){v.end=1;enemyVisual(s.enemies.at(-1),s);audio.play('win');}}
 function fxEnding(s,v,dt){if(v.end<=0)return false;let d=Math.min(dt,v.end);v.end=Math.max(0,v.end-d);s.time+=d;fxTick(v,d);for(const f of s.fx)if(f.on){f.life-=d;f.x+=f.vx*d;f.y+=f.vy*d;f.vy+=90*d;if(f.life<=0)f.on=false;}return v.end>0;}
 
 function inputState(){const keys=new Map(),touch=new Map();return {keys,touch,down(id,n){touch.set(id,n)},up(id){touch.delete(id)},clear(){keys.clear();touch.clear()},read(){let k={};for(const n of [...keys.values(),...touch.values()])k[n]=true;return k}}}
-function hudState(s){return {hp:Math.max(0,s.p.hp),armor:Math.max(0,s.tank.hp),boss:Math.max(0,s.enemies.at(-1).hp),ammo:s.p.gun?s.p.ammo:'∞',weapon:s.p.tank?'坦克':weapons[s.p.gun].name,score:s.score,rescue:s.rescue}}
+function hudState(s){return {hp:Math.max(0,s.p.hp),armor:Math.max(0,s.tank.hp),boss:Math.max(0,s.enemies.at(-1).hp),ammo:s.p.tank?'∞':s.weapon.ammo??'∞',weapon:s.p.tank?'坦克':WeaponData.get(s.weapon.id).name+' Lv.'+WeaponData.get(s.weapon.id).level,score:s.score,rescue:s.rescue}}
 function canAdvance(active,paused,hidden){return active&&!paused&&!hidden}
 function soundGate(audio){let muted=false;return {unlock(){audio.unlock()},play(n){if(!muted)audio.play(n)},toggle(){muted=!muted;return muted},count(){return audio.count()}}}
 
@@ -81,10 +524,10 @@ enemyBuild(()=>document.createElement('canvas'));
 tankBuild(()=>document.createElement('canvas'));
 forestBuild(()=>document.createElement('canvas'));
 preload(()=>document.createElement('canvas'));let anim={},visual=['idle',0];
-const c=document.querySelector('canvas'),g=c.getContext('2d'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay');let s=create(),active=false,last=0,k={},paused=false;const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',k:'jump',w:'jump',ArrowUp:'jump',i:'up',ArrowDown:'down',s:'down',j:'fire', ' ':'fire',e:'use'};const input=inputState();function clear(){input.clear();k={};}function togglePause(){if(!active)return;paused=!paused;clear();last=0;document.querySelector('#pause').textContent=paused?'繼續':'暫停';}window.addEventListener('keydown',e=>{let n=keys[e.key];if(n){e.preventDefault();if(active&&!paused&&!document.hidden)input.keys.set(e.code||e.key,n);}if(e.key==='Escape'&&!e.repeat)togglePause();});window.addEventListener('keyup',e=>input.keys.delete(e.code||e.key));window.addEventListener('blur',()=>{clear();last=0;});document.addEventListener('visibilitychange',()=>{clear();last=0;});for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();if(!active||paused||document.hidden)return;try{b.setPointerCapture(e.pointerId);}catch{}input.down(e.pointerId,b.dataset.key);};for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>input.up(e.pointerId));}document.querySelector('#start').onclick=()=>{s=create();effects=fxState();audio.unlock();anim={};visual=['idle',0];active=true;paused=false;last=0;clear();overlay.hidden=true;document.querySelector('#pause').textContent='暫停';};document.querySelector('#pause').onclick=togglePause;document.querySelector('#sound').onclick=()=>{let m=audio.toggle();document.querySelector('#sound').textContent=m?'音效 OFF':'音效 ON';document.querySelector('#sound').setAttribute('aria-pressed',String(m));};
+const c=document.querySelector('canvas'),g=c.getContext('2d'),hud=document.querySelector('#hud'),overlay=document.querySelector('#overlay');let s=create(),active=false,last=0,k={},paused=false;const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',k:'jump',w:'jump',ArrowUp:'jump',i:'up',ArrowDown:'down',s:'down',j:'fire', ' ':'fire',e:'use'};const input=inputState();function clear(){input.clear();k={};s.prev={};}function togglePause(){if(!active)return;paused=!paused;clear();last=0;document.querySelector('#pause').textContent=paused?'繼續':'暫停';}window.addEventListener('keydown',e=>{let n=keys[e.key];if(n){e.preventDefault();if(active&&!paused&&!document.hidden)input.keys.set(e.code||e.key,n);}if(e.key==='Escape'&&!e.repeat)togglePause();});window.addEventListener('keyup',e=>input.keys.delete(e.code||e.key));window.addEventListener('blur',()=>{clear();last=0;});document.addEventListener('visibilitychange',()=>{clear();last=0;});for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();if(!active||paused||document.hidden)return;try{b.setPointerCapture(e.pointerId);}catch{}input.down(e.pointerId,b.dataset.key);};for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>input.up(e.pointerId));}document.querySelector('#start').onclick=()=>{s=create();effects=fxState();audio.unlock();anim={};visual=['idle',0];active=true;paused=false;last=0;clear();overlay.hidden=true;document.querySelector('#pause').textContent='暫停';};document.querySelector('#pause').onclick=togglePause;document.querySelector('#sound').onclick=()=>{let m=audio.toggle();document.querySelector('#sound').textContent=m?'音效 OFF':'音效 ON';document.querySelector('#sound').setAttribute('aria-pressed',String(m));};
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h);}function soldier(x,y,face,t,run,hurt,enemy=false,fire=false){g.save();g.translate(Math.round(x+10),Math.round(y));g.scale(face,1);if(hurt&&Math.floor(t*18)%2)g.globalAlpha=.45;let bob=run?Math.floor(t*12)%2:0;let leg=run?Math.round(Math.sin(t*18)*4):0;rect(-9,27,20,3,'#182c28');rect(-7+leg,20,6,9,'#303b36');rect(2-leg,20,6,9,'#455449');rect(-8+leg,27,9,3,'#1b2526');rect(1-leg,27,10,3,'#1b2526');rect(-9,10+bob,17,12,enemy?'#80543d':'#596e40');rect(-7,11+bob,5,8,'#9a9d61');rect(0,18+bob,8,3,'#28392d');rect(-7,2+bob,15,10,'#bc8256');rect(-5,4+bob,12,7,'#e6b58a');rect(5,5+bob,2,2,'#27292a');rect(-9,bob,18,5,enemy?'#765747':'#354e35');rect(-7,bob,12,2,'#a1a56a');rect(-10,4+bob,21,2,'#293b2d');rect(3,12+bob,9,5,'#c38d62');rect(7,10+bob,15,4,'#222d31');rect(10,10+bob,10,1,'#9ba6a1');if(fire)rect(23,9+bob,5,6,'#ffe29a');g.restore();}
 function tank(x,y,big=false){let z=big?2:1;g.save();g.translate(Math.round(x),Math.round(y));g.scale(z,z);rect(0,19,48,15,'#202b29');rect(3,21,42,10,'#59604a');for(let i=0;i<5;i++){rect(5+i*8,23,6,6,'#929478');rect(7+i*8,25,2,2,'#343c35');}rect(2,9,44,12,'#647448');rect(5,9,37,3,'#a4aa70');rect(12,1,25,12,'#455a40');rect(15,2,20,3,'#89945d');rect(33,5,24,5,'#34433a');rect(35,5,20,1,'#a0a68b');rect(6,13,7,4,'#e5bc66');g.restore();}
-function draw(){let cam=s.cam,t=s.time;forestDraw(g,cam,platforms);for(let a of s.items)if(!a.done){let x=a.x-cam;if(a.type===3){soldier(x,GROUND-30,1,t,false,false,true);rect(x,GROUND-16,20,3,'#d5bd8c');}else{rect(x,GROUND-17,18,15,'#d6b46a');rect(x+2,GROUND-15,14,11,'#35463c');g.fillStyle='#fff0b4';g.font='10px monospace';g.fillText(['','H','S','','+'][a.type],x+5,GROUND-6);}}if(!s.p.tank)tankDraw(g,s,cam);for(let e of s.enemies){enemyDraw(g,e,s,cam);if(e.type===4&&e.hp>0){rect(e.x-cam,e.y-9,92,4,'#382e2a');rect(e.x-cam,e.y-9,92*Math.min(1,e.hp/650),4,'#e46e49');}}let p=s.p;if(p.tank)tankDraw(g,s,cam);else {g.save();g.translate(Math.round(p.x-cam+10),Math.round(p.y+p.h));g.scale(p.face,1);g.drawImage(atlas.get(visual[0]+visual[1]),-25,-40);g.restore();}for(let b of s.bullets)if(b.on)rect(b.x-cam,b.y,b.w,b.h,b.enemy?'#ef8054':'#fff0a0');for(let f of s.fx)if(f.on)rect(f.x-cam,f.y,3,3,f.life>.3?'#ffc05a':'#92968a');fxDraw(g,effects,cam);let h=hudState(s),markup=`<div>HP ${h.hp}/100<meter min="0" max="100" value="${h.hp}"></meter></div><div>裝甲 ${h.armor}/120<meter min="0" max="120" value="${h.armor}"></meter></div><div>魔王 ${h.boss}/650<meter min="0" max="650" value="${h.boss}"></meter></div><div>${h.weapon} ${h.ammo}</div><div>救援 ${h.rescue}｜${h.score}分</div><div>${paused?'暫停':document.hidden?'背景':'任務01'}</div>`;if(hud._markup!==markup){hud.innerHTML=markup;hud._markup=markup;};}
-function frame(now){let dt=last?Math.min(.05,(now-last)/1000):0;last=now;k=input.read();if(canAdvance(active,paused,document.hidden)){if(s.status==='play')fxStep(s,k,dt,effects,audio);else fxEnding(s,effects,dt);if(s.status!=='play'&&effects.end<=0){active=false;overlay.hidden=false;document.querySelector('#headline').textContent=s.status==='win'?'任務完成！':'任務失敗';document.querySelector('#summary').textContent=`分數 ${s.score}・救援 ${s.rescue}`;document.querySelector('#start').textContent='再次挑戰';}}if(!paused&&!document.hidden)visual=pose(s,k,anim,dt);draw();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function draw(){let cam=s.cam,t=s.time;forestDraw(g,cam,platforms);for(let a of s.items)if(!a.done){let x=a.x-cam;if(a.type===3){soldier(x,GROUND-30,1,t,false,false,true);rect(x,GROUND-16,20,3,'#d5bd8c');}else{rect(x,GROUND-17,18,15,'#d6b46a');rect(x+2,GROUND-15,14,11,'#35463c');g.fillStyle='#fff0b4';g.font='10px monospace';g.fillText(['','H','S','','+'][a.type],x+5,GROUND-6);}}if(!s.p.tank)tankDraw(g,s,cam);for(let e of s.enemies){enemyDraw(g,e,s,cam);if(e.type===4&&e.hp>0){rect(e.x-cam,e.y-9,92,4,'#382e2a');rect(e.x-cam,e.y-9,92*Math.min(1,e.hp/650),4,'#e46e49');}}let p=s.p;if(p.tank)tankDraw(g,s,cam);else {g.save();g.translate(Math.round(p.x-cam+10),Math.round(p.y+p.h));g.scale(p.face,1);g.drawImage(atlas.get(visual[0]+visual[1]),-25,-40);g.restore();}for(let b of s.primary.bullets)if(b.active)rect(b.x-cam,b.y,5,3,'#fff0a0');for(let b of s.bullets)if(b.on)rect(b.x-cam,b.y,b.w,b.h,b.enemy?'#ef8054':'#fff0a0');for(let f of s.fx)if(f.on)rect(f.x-cam,f.y,3,3,f.life>.3?'#ffc05a':'#92968a');fxDraw(g,effects,cam);let h=hudState(s),markup=`<div>HP ${h.hp}/100<meter min="0" max="100" value="${h.hp}"></meter></div><div>裝甲 ${h.armor}/120<meter min="0" max="120" value="${h.armor}"></meter></div><div>魔王 ${h.boss}/650<meter min="0" max="650" value="${h.boss}"></meter></div><div>${h.weapon} ${h.ammo}</div><div>救援 ${h.rescue}｜${h.score}分</div><div>${paused?'暫停':document.hidden?'背景':'任務01'}</div>`;if(hud._markup!==markup){hud.innerHTML=markup;hud._markup=markup;};}
+function frame(now){let dt=last?Math.min(.05,(now-last)/1000):0;last=now;k=input.read();if(canAdvance(active,paused,document.hidden)){if(s.status==='play')fxStep(s,k,dt,effects,audio);else fxEnding(s,effects,dt);if(s.status!=='play'&&effects.end<=0){active=false;clear();overlay.hidden=false;document.querySelector('#headline').textContent=s.status==='win'?'任務完成！':'任務失敗';document.querySelector('#summary').textContent=`分數 ${s.score}・救援 ${s.rescue}`;document.querySelector('#start').textContent='再次挑戰';}}if(active&&!paused&&!document.hidden)visual=pose(s,k,anim,dt);draw();requestAnimationFrame(frame);}requestAnimationFrame(frame);
 }
 </script></html>
